@@ -89,7 +89,7 @@ async function readRecipeByAuthor(recipeAuthor){
 
 app.get("/recipes/author/:author", async (req, res) => {
     try{
-        const recipe = await readRecipeByAuthor(req.body.params);
+        const recipe = await readRecipeByAuthor(req.params.author);
         if(recipe.length > 0){
             res.json(recipe);
         }else{
@@ -98,6 +98,96 @@ app.get("/recipes/author/:author", async (req, res) => {
 
     } catch (error){
         res.status(500).json({error: "Failed to fetch recipe"});
+    }
+})
+
+//  get all the recipes that are of "Easy" difficulty level.
+async function readRecipeByDifficulty(difficultyLaval){
+    try{
+        const recipe = await Recipe.find({difficulty:difficultyLaval});
+        return recipe;
+    } catch(error){
+        throw error
+    }
+}
+
+app.get("/recipes/difficulty/:difficulty", async (req, res) => {
+    try{
+        const recipe = await readRecipeByDifficulty(req.params.difficulty);
+        if(recipe.length > 0){
+            res.json(recipe);
+        }else{
+            res.status(404).json({error: "recipe not found"});
+        }
+
+    } catch(error){
+        res.status(500).json({error: "Failed to fetch recipe"});
+    }
+})
+
+// update a recipe's difficulty level with the help of its id.
+async function updateRecipeById(recipeId, dataToUpdate){
+    try{
+        const updatedRecipe = await Recipe.findByIdAndUpdate(recipeId, dataToUpdate, {new: true});
+        return updatedRecipe;
+    } catch(error){
+        console.log("Error in updating recipe difficulty", error);
+    }
+}
+
+app.post("/recipes/:recipeId", async (req, res) =>{
+    try{
+        const updatedRecipe = await updateRecipeById(req.params.recipeId, req.body);
+        if(updatedRecipe){
+            res.status(200).json({message: "Recipe updated successfully", updatedRecipe: updatedRecipe});
+        }else{
+            res.status(404).json({error: "recipe not found"});
+        }
+    } catch(error){
+        res.status(500).json({error: "Failed to update recipe"});
+    }
+})
+
+//  to update a recipe's prep time and cook time with the help of its title.
+async function updateRecipeByTitle(recipeTitle, dataToUpdate){
+    try{
+        const updatedRecipe = await Recipe.findOneAndUpdate({title: recipeTitle}, dataToUpdate, {new: true});
+        return updatedRecipe;
+    } catch (error){
+        console.log("Error in updating recipe cookTime and prepTime", error);
+    }
+}
+
+app.post("/recipes/Title/:title", async (req, res)=>{
+    try{
+        const updatedRecipe = await updateRecipeByTitle(req.params.title, req.body);
+        if(updatedRecipe){
+            res.status(200).json({message: "Recipe updated successfully", updatedRecipe: updatedRecipe});
+        }else{
+            res.status(404).json({error: "Recipe not found"});
+        }
+
+    } catch(error){
+        res.status(500).json({error: "Failed to update Recipe"})
+    }
+})
+
+// to delete a recipe with the help of a recipe id.
+async function deleteRecipe(recipeId){
+    try{
+        const deletedRecipe = await Recipe.findByIdAndDelete(recipeId);
+        return deletedRecipe;
+    }catch(error){
+        console.log(error)
+    }
+}
+
+app.delete("/recipes/recipe/:recipeId", async (req, res) =>{
+    try{
+        const deletedRecipe = await deleteRecipe(req.params.recipeId);
+        res.status(200).json({message: "Recipe deleted successfully"});
+    }catch(error){
+        res.status(500).json({error: "Failed to delete a Recipe"});
     }
 })
 
