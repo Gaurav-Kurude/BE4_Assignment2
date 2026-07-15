@@ -187,7 +187,7 @@ app.delete("/recipes/recipe/:recipeId", async (req, res) =>{
         const deletedRecipe = await deleteRecipe(req.params.recipeId);
         res.status(200).json({message: "Recipe deleted successfully"});
     }catch(error){
-        res.status(500).json({error: "Failed to delete a Recipe"});
+        res.status(500).json({error: "Recipe not found"});
     }
 })
 
